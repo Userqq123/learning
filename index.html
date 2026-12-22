@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE Level 2 英文寫作朗讀學習工具</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --highlight-color: #fef08a;
+            --highlight-text: #854d0e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 14px 10px;
+            border: none;
+            background: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+            background: rgba(37, 99, 211, 0.04);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background: white;
+        }
+
+        .controls-panel {
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .play-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-stop {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        select {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .content-area {
+            padding: 24px;
+        }
+
+        .topic-meta {
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .topic-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+        .word-count {
+            float: right;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .topic-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .essay-container {
+            display: none;
+        }
+
+        .essay-container.active {
+            display: block;
+        }
+
+        .paragraph {
+            margin-bottom: 18px;
+        }
+
+        .sentence {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            padding: 2px 4px;
+            margin: 0 -2px;
+            border-radius: 4px;
+        }
+
+        .sentence:hover {
+            background-color: rgba(37, 99, 211, 0.08);
+            color: var(--primary-color);
+        }
+
+        .sentence.playing {
+            background-color: var(--highlight-color) !important;
+            color: var(--highlight-text) !important;
+            font-weight: 500;
+        }
+
+        .tip-box {
+            margin-top: 24px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 0.85rem;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>DSE Level 2 英文寫作朗讀學習工具</h1>
+        <p>均速清晰朗讀 • 單句點讀跟讀 • 4大必考主題範文</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTopic(0)">1. Role Model (母親)</button>
+        <button class="tab-btn" onclick="switchTopic(1)">2. Admired Person (老師)</button>
+        <button class="tab-btn" onclick="switchTopic(2)">3. Movie Genre (科幻片)</button>
+        <button class="tab-btn" onclick="switchTopic(3)">4. Favorite Sport (羽毛球)</button>
+    </div>
+
+    <div class="controls-panel">
+        <div class="play-buttons">
+            <button class="btn btn-primary" id="btn-play" onclick="playAll()">▶ 朗讀全文</button>
+            <button class="btn btn-secondary" id="btn-pause" onclick="pauseSpeech()" style="display:none;">⏸ 暫停</button>
+            <button class="btn btn-stop" onclick="stopSpeech()">⏹ 停止</button>
+        </div>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+            <div class="setting-item">
+                <label for="speed-select">語速：</label>
+                <select id="speed-select" onchange="updateSpeed()">
+                    <option value="0.7">0.7x 慢速</option>
+                    <option value="0.8">0.8x 較慢</option>
+                    <option value="0.9" selected>0.9x 均速</option>
+                    <option value="1.0">1.0x 正常</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- 主題 1 -->
+        <div class="essay-container active" id="essay-0">
+            <div class="topic-meta">
+                <span class="topic-badge">DSE Level 2 ｜ 主題 1</span>
+                <span class="word-count">約 212 字</span>
+                <div class="topic-title">Describe your role model (My Mother)</div>
+            </div>
+            <div class="essay-text">
+                <div class="paragraph">
+                    <span class="sentence">My role model is my mother.</span>
+                    <span class="sentence">She is a very kind and hard-working woman, and I love her very much.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">My mother wakes up at six o’clock every morning to make breakfast for my family.</span>
+                    <span class="sentence">After that, she goes to work in an office.</span>
+                    <span class="sentence">When she comes home in the evening, she cooks dinner and cleans the house.</span>
+                    <span class="sentence">She is always busy, but she never complains.</span>
+                    <span class="sentence">Even when she is very tired, she still asks me about my school life and helps me with my homework.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">One reason I look up to my mother is that she is very patient.</span>
+                    <span class="sentence">When I fail a test or feel sad, she listens to me carefully.</span>
+                    <span class="sentence">She never shouts at me.</span>
+                    <span class="sentence">Instead, she tells me not to give up and encourages me to try again.</span>
+                    <span class="sentence">Because of her, I feel confident and safe.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">My mother also teaches me to be honest and polite to other people.</span>
+                    <span class="sentence">She always says that helping others brings happiness.</span>
+                    <span class="sentence">She reminds me to greet everyone with a smile.</span>
+                    <span class="sentence">On weekends, she sometimes buys food for our elderly neighbours.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">In the future, I want to be a strong and caring person like my mother.</span>
+                    <span class="sentence">She is the best role model in my life, and I am very lucky to be her child.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主題 2 -->
+        <div class="essay-container" id="essay-1">
+            <div class="topic-meta">
+                <span class="topic-badge">DSE Level 2 ｜ 主題 2</span>
+                <span class="word-count">約 217 字</span>
+                <div class="topic-title">Someone you admire (Mr. Wong)</div>
+            </div>
+            <div class="essay-text">
+                <div class="paragraph">
+                    <span class="sentence">A person I really admire is my English teacher, Mr. Wong.</span>
+                    <span class="sentence">He has taught me for two years, and he is the best teacher I have ever met.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Mr. Wong is very friendly and humorous.</span>
+                    <span class="sentence">Before he became my teacher, I hated English because I found grammar and vocabulary very difficult.</span>
+                    <span class="sentence">I often felt shy and afraid to speak in class.</span>
+                    <span class="sentence">However, Mr. Wong never laughed at my mistakes.</span>
+                    <span class="sentence">He used funny stories and games to make lessons interesting.</span>
+                    <span class="sentence">Because of his teaching, I slowly started to enjoy learning English.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Another thing I admire about Mr. Wong is that he truly cares about his students.</span>
+                    <span class="sentence">Sometimes, when he sees someone looking unhappy, he talks to them after class to offer help.</span>
+                    <span class="sentence">Last semester, I failed my English exam and wanted to give up.</span>
+                    <span class="sentence">Mr. Wong stayed after school with me twice a week to revise my writing.</span>
+                    <span class="sentence">With his help, I passed the next exam with a much higher mark.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Mr. Wong shows me that a good teacher does more than just teach textbooks.</span>
+                    <span class="sentence">He always encourages us to believe in ourselves and work hard for our dreams.</span>
+                    <span class="sentence">I admire him deeply and hope to become a helpful person like him in the future.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主題 3 -->
+        <div class="essay-container" id="essay-2">
+            <div class="topic-meta">
+                <span class="topic-badge">DSE Level 2 ｜ 主題 3</span>
+                <span class="word-count">約 216 字</span>
+                <div class="topic-title">Your favorite genre of movie (Science Fiction)</div>
+            </div>
+            <div class="essay-text">
+                <div class="paragraph">
+                    <span class="sentence">My favourite genre of movie is science fiction, which is often called sci-fi.</span>
+                    <span class="sentence">I love watching sci-fi films because they are very exciting and full of imagination.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">First of all, sci-fi movies show us amazing worlds that we cannot see in real life.</span>
+                    <span class="sentence">Many of them take place in outer space, on different planets, or in the future.</span>
+                    <span class="sentence">The robots, spaceships, and special effects always look very cool on a big screen.</span>
+                    <span class="sentence">When I watch these movies at the cinema, I feel like I am going on an exciting adventure with the characters.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Secondly, these movies often have interesting stories about technology and teamwork.</span>
+                    <span class="sentence">In many films, heroes have to solve big problems to save the Earth or protect their friends.</span>
+                    <span class="sentence">They remind me to be brave and never give up when I face difficulties.</span>
+                    <span class="sentence">For example, I really enjoyed a movie about astronauts working together to survive on Mars.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Finally, watching sci-fi movies helps me relax after a long week of studying.</span>
+                    <span class="sentence">They let me forget about my homework and stress for two hours and think about what the future might be like.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">In short, science fiction is definitely my favourite movie genre.</span>
+                    <span class="sentence">I can watch sci-fi films with my friends over and over again without getting bored.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主題 4 -->
+        <div class="essay-container" id="essay-3">
+            <div class="topic-meta">
+                <span class="topic-badge">DSE Level 2 ｜ 主題 4</span>
+                <span class="word-count">約 207 字</span>
+                <div class="topic-title">Your favorite sport or activity (Badminton)</div>
+            </div>
+            <div class="essay-text">
+                <div class="paragraph">
+                    <span class="sentence">My favourite sport is badminton.</span>
+                    <span class="sentence">I started playing it when I was in primary school, and I still play it with my friends every weekend at a sports centre near my home.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Badminton is very popular in Hong Kong because it is easy to learn and fun to play.</span>
+                    <span class="sentence">You only need a racket, a shuttlecock, and a court.</span>
+                    <span class="sentence">Also, we usually play indoors, so we do not need to worry about sunny or rainy weather.</span>
+                    <span class="sentence">It is a great activity to do all year round.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Another reason I love badminton is that it keeps me healthy and active.</span>
+                    <span class="sentence">When I play a match, I have to run around the court quickly and jump to hit the shuttlecock.</span>
+                    <span class="sentence">After one hour of playing, I am usually covered in sweat, but I feel very refreshed and energetic.</span>
+                    <span class="sentence">It is much better than sitting at home and playing video games all day.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">Most importantly, badminton helps me make friends and relax.</span>
+                    <span class="sentence">Whenever I feel stressed about school exams, playing a few games with my classmates makes me laugh and forget my worries.</span>
+                </div>
+                <div class="paragraph">
+                    <span class="sentence">In conclusion, badminton is a wonderful sport that brings me both good health and happiness.</span>
+                    <span class="sentence">I will definitely keep playing it for a long time.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tip-box">
+            <strong>💡 學習提示：</strong> 點擊任何句子可以直接聽那一句！按「朗讀全文」會順序均速朗讀。
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentTopicIndex = 0;
+    let sentences = [];
+    let sentenceIndex = 0;
+    let isPlayingAll = false;
+    let currentUtterance = null;
+
+    function switchTopic(index) {
+        stopSpeech();
+        currentTopicIndex = index;
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+        document.querySelectorAll('.essay-container').forEach((e, i) => e.classList.toggle('active', i === index));
+        bindClick();
+    }
+
+    function bindClick() {
+        const active = document.querySelector('.essay-container.active');
+        active.querySelectorAll('.sentence').forEach((s, idx) => {
+            s.onclick = () => {
+                stopSpeech();
+                clearHigh();
+                s.classList.add('playing');
+                const u = new SpeechSynthesisUtterance(s.textContent);
+                u.lang = 'en-US';
+                u.rate = parseFloat(document.getElementById('speed-select').value);
+                u.onend = () => s.classList.remove('playing');
+                window.speechSynthesis.speak(u);
+            };
+        });
+    }
+
+    function playAll() {
+        stopSpeech();
+        isPlayingAll = true;
+        document.getElementById('btn-play').style.display = 'none';
+        document.getElementById('btn-pause').style.display = 'inline-flex';
+        const active = document.querySelector('.essay-container.active');
+        sentences = Array.from(active.querySelectorAll('.sentence'));
+        sentenceIndex = 0;
+        playNext();
+    }
+
+    function playNext() {
+        if (!isPlayingAll || sentenceIndex >= sentences.length) {
+            stopSpeech();
+            return;
+        }
+        clearHigh();
+        const s = sentences[sentenceIndex];
+        s.classList.add('playing');
+        s.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        currentUtterance = new SpeechSynthesisUtterance(s.textContent);
+        currentUtterance.lang = 'en-US';
+        currentUtterance.rate = parseFloat(document.getElementById('speed-select').value);
+        currentUtterance.onend = () => {
+            s.classList.remove('playing');
+            sentenceIndex++;
+            playNext();
+        };
+        window.speechSynthesis.speak(currentUtterance);
+    }
+
+    function pauseSpeech() {
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            document.getElementById('btn-pause').textContent = '▶ 繼續';
+        } else if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+            document.getElementById('btn-pause').textContent = '⏸ 暫停';
+        }
+    }
+
+    function stopSpeech() {
+        isPlayingAll = false;
+        window.speechSynthesis.cancel();
+        clearHigh();
+        document.getElementById('btn-play').style.display = 'inline-flex';
+        document.getElementById('btn-pause').style.display = 'none';
+    }
+
+    function updateSpeed() {
+        if (isPlayingAll) {
+            const idx = sentenceIndex;
+            window.speechSynthesis.cancel();
+            sentenceIndex = idx;
+            playNext();
+        }
+    }
+
+    function clearHigh() {
+        document.querySelectorAll('.sentence').forEach(s => s.classList.remove('playing'));
+    }
+
+    window.onload = bindClick;
+</script>
+</body>
+</html>
